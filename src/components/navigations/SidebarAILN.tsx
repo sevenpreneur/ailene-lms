@@ -16,11 +16,9 @@ import { useProjectId } from "@/lib/use-project-id";
 import { useUnreadNotifications } from "@/lib/use-unread-notifications";
 import {
   BarChart3,
-  BookMarked,
   BookOpen,
   CalendarDays,
   ClipboardCheck,
-  ClipboardList,
   Gauge,
   CircleHelp,
   LayoutDashboard,
@@ -56,11 +54,6 @@ const VARIANT_CONFIG: Record<
         exact: true,
       },
       {
-        name: "Latihan AI",
-        url: "/student/skill-practice",
-        icon: ClipboardList,
-      },
-      {
         name: "Peta Alur Kerja",
         url: "/student/workflow-maps",
         icon: Workflow,
@@ -84,7 +77,6 @@ const VARIANT_CONFIG: Record<
         url: "/champion/pre-assessment",
         icon: Gauge,
       },
-      { name: "Tugas", url: "/champion/assignment", icon: BookMarked },
       {
         name: "Review Tugas",
         url: "/champion/submissions",

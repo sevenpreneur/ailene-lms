@@ -1,18 +1,11 @@
-import { getPreAssessmentOrganization } from "@/apis/sponsor";
-import PreAssessmentSponsorAILN from "@/components/pages/PreAssessmentSponsorAILN";
+import AppPageState from "@/components/states/AppPageState";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Sponsor",
 };
 
-export default async function PreAssessmentPage({
-  params,
-}: {
-  params: Promise<{ project_id: string }>;
-}) {
-  const { project_id } = await params;
-  const data = await getPreAssessmentOrganization(project_id);
-
-  return <PreAssessmentSponsorAILN data={data} />;
+// Hidden until this feature moves off the Cloud Run v1 API.
+export default function PreAssessmentPage() {
+  return <AppPageState variant="DEVELOPMENT" />;
 }
