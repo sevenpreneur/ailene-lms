@@ -10,16 +10,24 @@ export default function GuidedFileFieldAILN({
   file,
   onChange,
   outcome = false,
+  extensions: extensionsProp,
+  maxMb: maxMbProp,
+  note = "File langsung diunggah setelah dipilih.",
 }: {
   id: string;
   file: File | null;
   onChange: (file: File | null) => void;
   outcome?: boolean;
+  extensions?: string[];
+  maxMb?: number;
+  note?: string;
 }) {
-  const extensions = outcome
-    ? ["pdf", "png", "jpg", "jpeg", "mp4"]
-    : ["pdf", "docx", "xlsx", "csv", "png", "jpg", "jpeg"];
-  const maxMb = outcome ? 20 : 10;
+  const extensions =
+    extensionsProp ??
+    (outcome
+      ? ["pdf", "png", "jpg", "jpeg", "mp4"]
+      : ["pdf", "docx", "xlsx", "csv", "png", "jpg", "jpeg"]);
+  const maxMb = maxMbProp ?? (outcome ? 20 : 10);
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-dashed border-dashboard-border bg-card-2/50 focus-within:ring-1 focus-within:ring-claude">
@@ -40,14 +48,13 @@ export default function GuidedFileFieldAILN({
         </label>
         <span className="absolute right-3 top-3">
           <GuidedHintAILN label="Format file">
-            {extensions.join(", ").toUpperCase()}. Maksimal {maxMb} MB. File
-            langsung diunggah setelah dipilih.
+            {extensions.join(", ").toUpperCase()}. Maksimal {maxMb} MB.{" "}
+            {note}
           </GuidedHintAILN>
         </span>
       </div>
       <p id={`${id}-help`} className="sr-only">
-        {extensions.join(", ").toUpperCase()} · Maksimal {maxMb} MB. File
-        langsung diunggah setelah dipilih.
+        {extensions.join(", ").toUpperCase()} · Maksimal {maxMb} MB. {note}
       </p>
       <input
         id={id}
