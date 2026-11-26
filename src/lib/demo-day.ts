@@ -52,7 +52,7 @@ export const DEMO_DAY_DELIVERABLES = [
   {
     title: "Video demo",
     tag: "3 sampai 5 menit",
-    desc: "Rekaman layar disertai narasi, dikirim sebagai link.",
+    desc: "Rekaman layar disertai narasi, dikirim sebagai link Google Drive.",
   },
   {
     title: "PPT",
@@ -112,7 +112,7 @@ export const DEMO_DAY_RESULT_NOTES = [
 ];
 
 export const DEMO_DAY_JURY = [
-  { name: "Alfa", role: "Juri", weight: 34 },
+  { name: "Alfa", role: "VP of Human Capital Hutama Karya", weight: 34 },
   { name: "Raymond", role: "Trainer Sevenpreneur", weight: 33 },
   { name: "Galih", role: "Trainer Sevenpreneur", weight: 33 },
 ];

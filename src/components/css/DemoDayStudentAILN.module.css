@@ -1,0 +1,340 @@
+/* Organic forest-leaf-lime gradient language adapted from Ailene BIZ home v2. */
+
+.heroSurface {
+  background-color: var(--card-2);
+  background-image: linear-gradient(
+    180deg,
+    var(--dashboard-bg) 0%,
+    var(--card-2) 55%,
+    var(--card-1) 100%
+  );
+}
+
+:global(.dark) .heroSurface {
+  background-color: var(--card-1);
+  background-image: linear-gradient(
+    180deg,
+    #111814 0%,
+    var(--card-1) 60%,
+    var(--card-1) 100%
+  );
+}
+
+/* Three-layer blurred organic liquid pool (forest deep -> leaf -> lime spark). */
+.liquid {
+  position: absolute;
+  pointer-events: none;
+  mask-image: radial-gradient(closest-side, #000 56%, transparent);
+}
+
+.liquid i {
+  position: absolute;
+  display: block;
+  border-radius: 46% 54% 58% 42% / 48% 42% 58% 52%;
+  filter: blur(36px);
+}
+
+.blobForest {
+  inset: 8% 4% 18% 22%;
+  background: radial-gradient(
+    circle at 40% 40%,
+    #1b4532,
+    var(--forest-deep) 72%
+  );
+  animation: demo-day-morph 16s ease-in-out infinite alternate;
+}
+
+.blobLeaf {
+  inset: 28% 28% 0 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--hijau),
+    color-mix(in srgb, var(--hijau) 20%, transparent) 72%
+  );
+  animation: demo-day-morph 19s ease-in-out -6s infinite alternate-reverse;
+}
+
+.blobLime {
+  width: 36%;
+  height: 36%;
+  left: 20%;
+  top: 16%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--lime-bright) 82%, transparent),
+    transparent 70%
+  );
+  animation: demo-day-drift 13s ease-in-out infinite alternate;
+}
+
+:global(.dark) .liquid {
+  opacity: 0.72;
+}
+
+:global(.dark) .blobForest {
+  background: radial-gradient(
+    circle at 40% 40%,
+    var(--claude),
+    var(--forest-deep) 74%
+  );
+}
+
+:global(.dark) .blobLeaf {
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--hijau) 65%, transparent),
+    transparent 72%
+  );
+}
+
+:global(.dark) .blobLime {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--lime-bright) 52%, transparent),
+    transparent 70%
+  );
+}
+
+@keyframes demo-day-morph {
+  0% {
+    border-radius: 46% 54% 58% 42% / 48% 42% 58% 52%;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    border-radius: 58% 42% 40% 60% / 40% 60% 42% 58%;
+    transform: translate(-3%, 4%) rotate(14deg);
+  }
+}
+
+@keyframes demo-day-drift {
+  to {
+    transform: translate(18%, 22%) scale(1.14);
+  }
+}
+
+/* Frosted glass card resting over the hero liquid gradient. */
+.heroGlass {
+  background: rgb(255 255 255 / 0.68);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow:
+    0 32px 60px -32px rgb(6 35 25 / 0.42),
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(255 255 255 / 0.25);
+}
+
+:global(.dark) .heroGlass {
+  background: rgb(16 24 20 / 0.72);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow:
+    0 32px 60px -32px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .heroGlass {
+    background: rgb(255 255 255 / 0.94);
+  }
+  :global(.dark) .heroGlass {
+    background: rgb(16 24 20 / 0.94);
+  }
+}
+
+/* Vibrant light radial mesh spotlight for featured stages (Final & Di atas panggung). */
+.stageSpotlight {
+  background-color: var(--card-2);
+  background-image:
+    radial-gradient(
+      82% 72% at 96% 4%,
+      color-mix(in srgb, var(--hijau) 44%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      52% 48% at 74% 10%,
+      color-mix(in srgb, var(--lime-bright) 28%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      68% 60% at 4% 100%,
+      color-mix(in srgb, var(--claude) 18%, transparent),
+      transparent 64%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--hijau-t) 45%, white) 0%,
+      var(--card-2) 100%
+    );
+}
+
+:global(.dark) .stageSpotlight {
+  background-color: var(--card-2);
+  background-image:
+    radial-gradient(
+      82% 72% at 96% 4%,
+      color-mix(in srgb, var(--claude) 34%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      52% 48% at 74% 10%,
+      color-mix(in srgb, var(--lime-bright) 14%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      68% 60% at 4% 100%,
+      color-mix(in srgb, var(--hijau) 14%, transparent),
+      transparent 64%
+    );
+}
+
+/* Ambient radial mesh for featured light cards (inspired by ServicesV2BIZ). */
+.stageMesh {
+  background-color: var(--card-2);
+  background-image:
+    radial-gradient(
+      72% 62% at 92% 6%,
+      color-mix(in srgb, var(--hijau) 36%, transparent),
+      transparent 64%
+    ),
+    radial-gradient(
+      60% 56% at 6% 100%,
+      color-mix(in srgb, var(--lime-bright) 24%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      48% 48% at 95% 96%,
+      color-mix(in srgb, var(--claude) 14%, transparent),
+      transparent 60%
+    );
+}
+
+:global(.dark) .stageMesh {
+  background-color: var(--card-2);
+  background-image:
+    radial-gradient(
+      72% 62% at 92% 6%,
+      color-mix(in srgb, var(--claude) 30%, transparent),
+      transparent 64%
+    ),
+    radial-gradient(
+      60% 56% at 6% 100%,
+      color-mix(in srgb, var(--lime-bright) 11%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      48% 48% at 95% 96%,
+      color-mix(in srgb, var(--hijau) 12%, transparent),
+      transparent 60%
+    );
+}
+
+/* Quiet corner radial glow for secondary headers & supporting cards. */
+.softGlowPanel {
+  background-color: var(--card-1);
+  background-image:
+    radial-gradient(
+      68% 64% at 96% 0%,
+      color-mix(in srgb, var(--hijau) 24%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      48% 44% at 78% 10%,
+      color-mix(in srgb, var(--lime-bright) 15%, transparent),
+      transparent 54%
+    ),
+    radial-gradient(
+      52% 52% at 100% 56%,
+      color-mix(in srgb, var(--claude) 10%, transparent),
+      transparent 58%
+    );
+}
+
+:global(.dark) .softGlowPanel {
+  background-color: var(--card-2);
+  background-image:
+    radial-gradient(
+      68% 64% at 96% 0%,
+      color-mix(in srgb, var(--claude) 24%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      48% 44% at 78% 10%,
+      color-mix(in srgb, var(--lime-bright) 9%, transparent),
+      transparent 54%
+    );
+}
+
+/* Calm horizontal gradient for info callout (replaces solid lime wash). */
+.calloutGradient {
+  background-image: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--hijau-t) 82%, white) 0%,
+    color-mix(in srgb, var(--dashboard-bg) 58%, white) 58%,
+    color-mix(in srgb, var(--lime-bright) 14%, white) 100%
+  );
+}
+
+:global(.dark) .calloutGradient {
+  background-image: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--claude) 22%, var(--card-1)) 0%,
+    color-mix(in srgb, var(--claude) 10%, var(--card-1)) 65%,
+    color-mix(in srgb, var(--lime-bright) 8%, var(--card-1)) 100%
+  );
+}
+
+/* Luminous mint-leaf gradient for the deadline strip cell (no dark card in light mode). */
+.deadlineCell {
+  background-color: var(--hijau-t);
+  background-image:
+    radial-gradient(
+      90% 95% at 100% 0%,
+      color-mix(in srgb, var(--lime-bright) 34%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--hijau-t) 92%, white) 0%,
+      color-mix(in srgb, var(--hijau) 26%, white) 100%
+    );
+}
+
+:global(.dark) .deadlineCell {
+  background-color: var(--card-2);
+  background-image:
+    radial-gradient(
+      90% 95% at 100% 0%,
+      color-mix(in srgb, var(--lime-bright) 14%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--claude) 24%, var(--card-2)) 0%,
+      var(--card-2) 100%
+    );
+}
+
+/* Ordered forest -> emerald -> leaf/lime ramp for rubric weight bars. */
+.rubricBar {
+  background-image: linear-gradient(
+    90deg,
+    var(--forest-deep) 0%,
+    var(--claude) 55%,
+    var(--hijau) 100%
+  );
+}
+
+:global(.dark) .rubricBar {
+  background-image: linear-gradient(
+    90deg,
+    var(--claude) 0%,
+    var(--hijau) 68%,
+    var(--lime-bright) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid i {
+    animation: none !important;
+  }
+}

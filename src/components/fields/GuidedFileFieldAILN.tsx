@@ -13,6 +13,7 @@ export default function GuidedFileFieldAILN({
   extensions: extensionsProp,
   maxMb: maxMbProp,
   note = "File langsung diunggah setelah dipilih.",
+  selectionLabel = "Klik area ini untuk upload file",
 }: {
   id: string;
   file: File | null;
@@ -21,6 +22,7 @@ export default function GuidedFileFieldAILN({
   extensions?: string[];
   maxMb?: number;
   note?: string;
+  selectionLabel?: string;
 }) {
   const extensions =
     extensionsProp ??
@@ -40,7 +42,7 @@ export default function GuidedFileFieldAILN({
             <FileUp className="size-5 text-claude dark:text-lime-bright" />
           </span>
           <span>
-            {file ? "Ganti file" : "Klik area ini untuk upload file"}
+            {file ? "Ganti file" : selectionLabel}
             <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
               Maks. {maxMb} MB
             </span>
