@@ -115,6 +115,7 @@ File-file penting di `src/lib/`:
 | `config.ts`                  | Deployment config — `LOGIN_URL`, program start/end date, org/program name |
 | `constants.ts`               | `SESSION_COOKIE_NAME` dan konstanta global lainnya                  |
 | `date-time-manipulation.ts`  | Date/time manipulation dan formatting (dayjs)                       |
+| `demo-day.ts`                | Juknis Capstone Day (tahap, rubrik, timeline, rundown), batas akhir submission, format nama file, batas tipe/ukuran upload video/PPT/outcome (presentasi saja) |
 | `feature-tracking.ts`        | Client-side hook untuk track feature usage                          |
 | `guided-use-case.ts`         | Heading/tahap guided use case (student & champion), opsi frekuensi/tipe, contoh isian, validasi link bukti (presentasi saja) |
 | `format.ts`                  | Number/score/ukuran file formatting (locale `id-ID`) untuk dashboard laporan dan lampiran |
