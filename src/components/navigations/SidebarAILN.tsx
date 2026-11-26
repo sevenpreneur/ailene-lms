@@ -23,6 +23,7 @@ import {
   CircleHelp,
   LayoutDashboard,
   LineChart,
+  Presentation,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -60,6 +61,7 @@ const VARIANT_CONFIG: Record<
       },
       { name: "Progress Saya", url: "/student/my-progress", icon: LineChart },
       { name: "Pre Assessment", url: "/student/pre-assessment", icon: Gauge },
+      { name: "Demo Day", url: "/student/demo-day", icon: Presentation },
     ],
   },
   CHAMPION: {
