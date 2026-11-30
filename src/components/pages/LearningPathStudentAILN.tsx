@@ -1,6 +1,6 @@
 "use client";
 
-import type { ChapterDetail } from "@/apis/chapters";
+import type { ChapterDetail, ChapterProgressItem } from "@/apis/chapters";
 import ButtonAILN from "@/components/buttons/ButtonAILN";
 import Tabs from "@/components/navigations/Tabs";
 import PageContainerAILN from "@/components/pages/PageContainerAILN";
@@ -10,11 +10,13 @@ import {
   formatChapterSessionDate,
 } from "@/lib/date-time-manipulation";
 import {
+  AlertCircle,
   ArrowRight,
   Bot,
   BrainCircuit,
   CalendarDays,
   Check,
+  ChevronDown,
   Clock3,
   Lightbulb,
   ListChecks,
@@ -33,6 +35,97 @@ const cardStyles = [
   { surface: "bg-[#ddf5e7]", icon: Sparkles },
 ];
 
+function progressItemHref(
+  item: ChapterProgressItem,
+  projectId: string,
+  chapterId: number,
+): string | null {
+  if (item.status === "locked") return null;
+  const base = `/${projectId}/student`;
+  if ((item.kind === "pre_test" || item.kind === "post_test") && item.test_id) {
+    return `${base}/chapter-tests/${item.test_id}`;
+  }
+  if (item.kind === "material") {
+    return `${base}/learning-path/${chapterId}#materi`;
+  }
+  if (item.kind === "task") {
+    return `${base}/learning-path/${chapterId}#tugas-praktik`;
+  }
+  if (item.kind === "survey") {
+    return `${base}/learning-path/${chapterId}?survey=1`;
+  }
+  return `${base}/learning-path/${chapterId}`;
+}
+
+function ProgressItemIcon({
+  status,
+}: {
+  status: ChapterProgressItem["status"];
+}) {
+  if (status === "done") {
+    return (
+      <span
+        aria-hidden="true"
+        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-claude text-white dark:bg-lime-bright dark:text-forest-deep"
+      >
+        <Check className="size-3" />
+      </span>
+    );
+  }
+  if (status === "on_review") {
+    return (
+      <span
+        aria-hidden="true"
+        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
+      >
+        <Clock3 className="size-3" />
+      </span>
+    );
+  }
+  if (status === "rejected") {
+    return (
+      <span
+        aria-hidden="true"
+        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-400/15 dark:text-red-300"
+      >
+        <AlertCircle className="size-3" />
+      </span>
+    );
+  }
+  if (status === "locked") {
+    return (
+      <span
+        aria-hidden="true"
+        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-black/5 text-gray-400 dark:bg-white/10 dark:text-gray-500"
+      >
+        <LockKeyhole className="size-3" />
+      </span>
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="size-5 shrink-0 rounded-full border border-gray-300 bg-card-1 dark:border-white/20 dark:bg-transparent"
+    />
+  );
+}
+
+function progressBadgeClass(status: ChapterProgressItem["status"]): string {
+  if (status === "done") {
+    return "bg-hijau-t text-claude dark:bg-claude/20 dark:text-lime-bright";
+  }
+  if (status === "on_review") {
+    return "bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300";
+  }
+  if (status === "rejected") {
+    return "bg-red-50 text-red-700 dark:bg-red-400/10 dark:text-red-300";
+  }
+  if (status === "locked") {
+    return "bg-black/5 text-gray-500 dark:bg-white/10 dark:text-gray-400";
+  }
+  return "bg-card-1 text-gray-600 dark:bg-card-2 dark:text-gray-400";
+}
+
 function ChapterCard({
   chapter,
   chapterNumber,
@@ -44,6 +137,45 @@ function ChapterCard({
 }) {
   const locked = chapter.locked;
   const completed = chapter.progress === "completed";
+  const canExpand = !locked && chapter.total_tasks > 0;
+  const [expanded, setExpanded] = useState(false);
+  const [items, setItems] = useState<ChapterProgressItem[] | null>(null);
+  const [loadingItems, setLoadingItems] = useState(false);
+  const [itemsError, setItemsError] = useState<string | null>(null);
+  const panelId = `chapter-progress-${chapter.id}`;
+
+  const loadProgressItems = async () => {
+    setLoadingItems(true);
+    setItemsError(null);
+    try {
+      const response = await fetch("/api/chapters/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chapter_id: chapter.id }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !Array.isArray(payload?.items)) {
+        throw new Error(
+          payload?.message ?? "Rincian langkah belum dapat dimuat.",
+        );
+      }
+      setItems(payload.items as ChapterProgressItem[]);
+    } catch {
+      setItemsError("Rincian langkah belum dapat dimuat.");
+    } finally {
+      setLoadingItems(false);
+    }
+  };
+
+  const handleToggleExpand = () => {
+    if (!canExpand) return;
+    const next = !expanded;
+    setExpanded(next);
+    if (next && items === null && !loadingItems) {
+      void loadProgressItems();
+    }
+  };
+
   const palette = cardStyles[(chapterNumber - 1) % cardStyles.length];
   const Illustration = palette.icon;
   const status = locked
@@ -67,7 +199,7 @@ function ChapterCard({
         : "Mulai chapter";
 
   return (
-    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-dashboard-border bg-card-1 transition-shadow hover:shadow-lg hover:shadow-forest-deep/5 dark:hover:shadow-black/20">
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-dashboard-border bg-card-1 transition-shadow hover:shadow-lg hover:shadow-forest-deep/5 dark:hover:shadow-black/20">
       <div
         className={`relative flex min-h-[310px] flex-1 flex-col overflow-hidden p-5 dark:bg-card-2 sm:p-6 ${palette.surface}`}
       >
@@ -123,22 +255,133 @@ function ChapterCard({
         </div>
 
         <div className="relative z-10 mt-5">
-          <div className="mb-2 flex items-center justify-between text-xs text-gray-700 dark:text-gray-300">
-            <span>Progres langkah belajar</span>
-            <span className="font-medium">
-              {chapter.done_tasks}/{chapter.total_tasks}
-            </span>
-          </div>
-          <progress
-            value={chapter.done_tasks}
-            max={chapter.total_tasks || 1}
-            aria-label={`Progres ${chapter.name}`}
-            className="h-2 w-full overflow-hidden rounded-full accent-forest-deep [&::-webkit-progress-bar]:bg-black/10 [&::-webkit-progress-value]:bg-forest-deep dark:[&::-webkit-progress-bar]:bg-white/10 dark:[&::-webkit-progress-value]:bg-lime-bright [&::-moz-progress-bar]:bg-forest-deep dark:[&::-moz-progress-bar]:bg-lime-bright"
-          />
+          {canExpand ? (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              onClick={handleToggleExpand}
+              className="-mx-2 block w-[calc(100%+1rem)] cursor-pointer rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-claude dark:hover:bg-white/[0.05] dark:focus-visible:outline-lime-bright"
+            >
+              <div className="mb-2 flex items-center justify-between gap-2 text-xs text-gray-700 dark:text-gray-300">
+                <span>Progres langkah belajar</span>
+                <span className="inline-flex items-center gap-1 font-medium tabular-nums">
+                  {chapter.done_tasks}/{chapter.total_tasks}
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
+              <progress
+                value={chapter.done_tasks}
+                max={chapter.total_tasks || 1}
+                aria-label={`Progres ${chapter.name}`}
+                className="block h-2 w-full overflow-hidden rounded-full accent-forest-deep [&::-webkit-progress-bar]:bg-black/10 [&::-webkit-progress-value]:bg-forest-deep dark:[&::-webkit-progress-bar]:bg-white/10 dark:[&::-webkit-progress-value]:bg-lime-bright [&::-moz-progress-bar]:bg-forest-deep dark:[&::-moz-progress-bar]:bg-lime-bright"
+              />
+            </button>
+          ) : (
+            <>
+              <div className="mb-2 flex items-center justify-between text-xs text-gray-700 dark:text-gray-300">
+                <span>Progres langkah belajar</span>
+                <span className="font-medium tabular-nums">
+                  {chapter.done_tasks}/{chapter.total_tasks}
+                </span>
+              </div>
+              <progress
+                value={chapter.done_tasks}
+                max={chapter.total_tasks || 1}
+                aria-label={`Progres ${chapter.name}`}
+                className="h-2 w-full overflow-hidden rounded-full accent-forest-deep [&::-webkit-progress-bar]:bg-black/10 [&::-webkit-progress-value]:bg-forest-deep dark:[&::-webkit-progress-bar]:bg-white/10 dark:[&::-webkit-progress-value]:bg-lime-bright [&::-moz-progress-bar]:bg-forest-deep dark:[&::-moz-progress-bar]:bg-lime-bright"
+              />
+            </>
+          )}
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-5 py-4 dark:border-t dark:border-dashboard-border sm:px-6">
+      {canExpand && expanded && (
+        <div
+          id={panelId}
+          className="border-t border-dashboard-border bg-card-2 px-5 py-3.5 dark:bg-card-1 sm:px-6"
+        >
+          {loadingItems ? (
+            <ul className="space-y-2.5" aria-label="Memuat rincian langkah">
+              {Array.from({ length: Math.min(chapter.total_tasks, 4) }).map(
+                (_, index) => (
+                  <li
+                    key={index}
+                    className="flex items-center justify-between gap-3 py-1"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <span className="size-5 shrink-0 animate-pulse rounded-full bg-dashboard-border" />
+                      <span className="h-3.5 w-40 max-w-full animate-pulse rounded-lg bg-dashboard-border" />
+                    </div>
+                    <span className="h-5 w-16 shrink-0 animate-pulse rounded-full bg-dashboard-border" />
+                  </li>
+                ),
+              )}
+            </ul>
+          ) : itemsError ? (
+            <div className="flex items-center justify-between gap-3 text-xs text-gray-600 dark:text-gray-400">
+              <span>{itemsError}</span>
+              <button
+                type="button"
+                onClick={() => void loadProgressItems()}
+                className="shrink-0 cursor-pointer font-medium text-claude underline-offset-4 hover:underline dark:text-lime-bright"
+              >
+                Coba lagi
+              </button>
+            </div>
+          ) : items && items.length > 0 ? (
+            <ul className="divide-y divide-dashboard-border/70">
+              {items.map((item) => {
+                const href = progressItemHref(item, projectId, chapter.id);
+                const rowContent = (
+                  <>
+                    <ProgressItemIcon status={item.status} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                        {item.category}
+                      </p>
+                      <p className="truncate text-xs font-medium text-gray-900 dark:text-gray-100">
+                        {item.title}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${progressBadgeClass(item.status)}`}
+                    >
+                      {item.status_label}
+                    </span>
+                  </>
+                );
+
+                return (
+                  <li key={item.key} className="py-1 first:pt-0 last:pb-0">
+                    {href ? (
+                      <Link
+                        href={href}
+                        className="-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-card-1 focus-visible:outline-2 focus-visible:outline-claude dark:hover:bg-card-2 dark:focus-visible:outline-lime-bright"
+                      >
+                        {rowContent}
+                      </Link>
+                    ) : (
+                      <div className="flex items-center gap-2.5 py-2 opacity-75">
+                        {rowContent}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Belum ada langkah belajar di chapter ini.
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-3 border-t border-dashboard-border px-5 py-4 sm:px-6">
         <span className="inline-flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
           {locked ? (
             <LockKeyhole className="h-4 w-4" />
@@ -214,7 +457,7 @@ export default function LearningPathStudentAILN({
         />
 
         {visibleChapters.length > 0 ? (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid items-start gap-5 md:grid-cols-2">
             {visibleChapters.map((chapter) => (
               <ChapterCard
                 key={chapter.id}

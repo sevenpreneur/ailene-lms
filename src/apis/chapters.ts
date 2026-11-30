@@ -29,6 +29,30 @@ export type ChapterDetail = {
   next_chapter: LearningChapterRef | null;
 };
 
+export type ChapterProgressItemKind =
+  | "pre_test"
+  | "material"
+  | "task"
+  | "post_test"
+  | "survey";
+
+export type ChapterProgressItemStatus =
+  | "done"
+  | "on_review"
+  | "rejected"
+  | "locked"
+  | "todo";
+
+export type ChapterProgressItem = {
+  key: string;
+  kind: ChapterProgressItemKind;
+  category: string;
+  title: string;
+  status: ChapterProgressItemStatus;
+  status_label: string;
+  test_id?: number;
+};
+
 async function getSessionToken(): Promise<string | null> {
   const cookieStore = await cookies();
   return cookieStore.get(SESSION_COOKIE_NAME)?.value ?? null;
