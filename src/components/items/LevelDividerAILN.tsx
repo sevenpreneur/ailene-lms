@@ -10,7 +10,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 const LOCKED_ICON_URL =
-  "https://tskubmriuclmbcfmaiur.supabase.co/storage/v1/object/public/sevenpreneur/level_locked.webp";
+  "https://cdn.sevenpreneur.com/level_locked.webp";
 
 interface Level {
   id: number;

@@ -13,7 +13,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 const DEFAULT_AVATAR =
-  "https://tskubmriuclmbcfmaiur.supabase.co/storage/v1/object/public/sevenpreneur//default-avatar.svg.png";
+  "https://cdn.sevenpreneur.com/default-avatar.svg.png";
 
 type Member = TeamMember;
 

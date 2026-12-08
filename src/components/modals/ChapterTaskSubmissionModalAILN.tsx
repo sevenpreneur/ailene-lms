@@ -8,7 +8,7 @@ import {
   CHAPTER_TASK_NOTE_MAX,
   CHAPTER_TASK_UPLOAD_FOLDER,
 } from "@/lib/chapter-task";
-import { uploadPublicFile } from "@/lib/supabase";
+import { uploadPublicFile } from "@/lib/storage-upload";
 import { Loader2, Send, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";

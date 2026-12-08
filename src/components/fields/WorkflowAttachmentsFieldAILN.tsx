@@ -3,7 +3,7 @@
 import ButtonAILN from "@/components/buttons/ButtonAILN";
 import { formatFileSize } from "@/lib/format";
 import { compressImage } from "@/lib/image-compression";
-import { uploadPublicFile } from "@/lib/supabase";
+import { uploadPublicFile } from "@/lib/storage-upload";
 import { cn } from "@/lib/utils";
 import {
   WORKFLOW_ATTACHMENT_FOLDER,

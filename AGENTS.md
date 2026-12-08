@@ -59,7 +59,7 @@ Untuk komunikasi ke `ailene-lms-backend` (Java/Spring — akan menggantikan busi
 - Endpoint yang belum punya auth per-user (mis. login) di-gate backend pakai static bearer `CLIENT_SECRET` (satu secret yang sama untuk semua client, dicek sebelum backend tahu siapa user-nya — lihat `docs/auth.md` di `ailene-lms-backend`). Pola-nya: lewatin `token: process.env.CLIENT_SECRET` ke `callApi()`, contoh di `src/apis/auth.ts`. Cek dokumentasi backend (`ailene-lms-backend/docs/<area>.md`) tiap kali nambah endpoint baru — request/response shape & auth gate bisa beda per endpoint.
 - Client Component yang butuh manggil ini dari browser: pakai Route Handler di `src/app/(<group>)/<subdomain>/api/...` (contoh: `src/app/(lms)/lms/api/auth/callback/google/route.ts`), bukan Server Action — path ini di-rewrite jadi `/api/...` di subdomain yang bersangkutan (lihat `next.config.mts`). Kalau logic-nya cukup dipanggil dari Server Component (redirect, dsb), `src/lib/actions.ts` (`"use server"`) boleh dipakai sebagai wrapper tipis ke `src/apis/*`.
 
-> **Catatan:** Prisma, Supabase Postgres (DB — Storage tetap dipakai untuk file upload), QStash, dan OpenAI sudah dihapus bareng tRPC. Route callback QStash di subdomain `gateway` juga sudah dihapus — subdomain itu kosong untuk sekarang.
+> **Catatan:** Prisma, Supabase (Postgres dan Storage — file sekarang di Cloudflare R2), QStash, dan OpenAI sudah dihapus bareng tRPC. Route callback QStash di subdomain `gateway` juga sudah dihapus — subdomain itu kosong untuk sekarang.
 
 ## Component Conventions
 
@@ -126,7 +126,7 @@ File-file penting di `src/lib/`:
 | `optional-type.ts`           | TypeScript helper untuk optional/nullable types                     |
 | `pre-assessment.ts`          | Label section pre-assessment, batas teks jawaban, tone warna skor 0–100 (presentasi saja) |
 | `status_code.ts`             | HTTP status code constants                                           |
-| `supabase.ts`                | Supabase Storage upload — `uploadPublicFile(file, folder)` mengembalikan public URL |
+| `storage-upload.ts`          | `uploadPublicFile(file, folder)` — minta presigned URL ke backend lalu `PUT` langsung ke Cloudflare R2, mengembalikan URL CDN; daftar `UPLOAD_FOLDERS` |
 | `use-unread-notifications.ts` | Hook badge notifikasi di sidebar — refresh saat navigasi & tab kembali aktif, sengaja tanpa polling interval supaya tab idle tidak membangunkan Neon |
 | `workflow-map.ts`            | Label isian langkah/status/masukan peta alur kerja, batas 3–8 langkah dan 3 lampiran (tipe file, folder upload), contoh pengisian, langkah awal draft, pesan error backend dalam Bahasa Indonesia (presentasi saja) |
 | `utils.ts`                   | General utilities — `cn()` class merger, dll                        |
@@ -167,8 +167,11 @@ Input form tetap interaktif, cuma submit-nya yang nonaktif. Begitu endpoint `ail
 
 ### File uploads
 
-- Upload ke Supabase Storage via `src/lib/supabase.ts`
-- Simpan public URL di field DB
+- Upload lewat `uploadPublicFile(file, folder)` di `src/lib/storage-upload.ts`: browser minta presigned URL ke Route Handler `/api/storage/upload-url` → `src/apis/storage.ts` → `POST /api/v2/storage/upload-url` di `ailene-lms-apis`, lalu `PUT` file langsung ke Cloudflare R2. Kontrak + aturan per folder (ekstensi, ukuran maks.): `../ailene-lms-apis/docs/api/storage.md`.
+- Folder baru harus ditambahkan di backend (`internal/storage/service/upload_service.go`) dan di `UPLOAD_FOLDERS` sekaligus. Batas di file picker FE wajib sama dengan aturan backend.
+- Yang disimpan ke endpoint pemilik data adalah `public_url` (`https://cdn.sevenpreneur.com/ailene/<folder>/...`), bukan `upload_url`.
+- Bucket R2 dipakai bareng app Sevenpreneur lain, jadi upload dari browser butuh origin LMS terdaftar di CORS bucket (diatur di Cloudflare).
+- Aset statis hardcode (ilustrasi, avatar default, logo) pakai `https://cdn.sevenpreneur.com/<key>` — jangan pakai URL `*.supabase.co` lagi.
 
 ### Date & Time
 

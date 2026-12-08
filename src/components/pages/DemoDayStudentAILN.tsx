@@ -23,7 +23,7 @@ import {
   DEMO_DAY_TIMELINE,
   DEMO_DAY_UPLOADS,
 } from "@/lib/demo-day";
-import { uploadPublicFile } from "@/lib/supabase";
+import { uploadPublicFile } from "@/lib/storage-upload";
 import dayjs from "dayjs";
 import {
   ArrowDownRight,

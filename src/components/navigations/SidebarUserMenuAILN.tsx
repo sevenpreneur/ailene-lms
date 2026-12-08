@@ -19,7 +19,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 const DEFAULT_AVATAR =
-  "https://tskubmriuclmbcfmaiur.supabase.co/storage/v1/object/public/sevenpreneur//default-avatar.svg.png";
+  "https://cdn.sevenpreneur.com/default-avatar.svg.png";
 
 // One footer row for the signed-in user; theme and logout live in its menu instead of on the rail.
 export default function SidebarUserMenuAILN({

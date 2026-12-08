@@ -9,7 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 const DEFAULT_AVATAR =
-  "https://tskubmriuclmbcfmaiur.supabase.co/storage/v1/object/public/sevenpreneur//default-avatar.svg.png";
+  "https://cdn.sevenpreneur.com/default-avatar.svg.png";
 
 // The three review states a champion can act on. PENDING_SUBMIT (student
 // belum submit) sengaja tidak dimasukkan ke filter — belum ada yang direview.

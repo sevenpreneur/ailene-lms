@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "tskubmriuclmbcfmaiur.supabase.co",
+        hostname: "cdn.sevenpreneur.com",
         port: "",
       },
     ],

@@ -7,7 +7,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 const DEFAULT_AVATAR =
-  "https://tskubmriuclmbcfmaiur.supabase.co/storage/v1/object/public/sevenpreneur//default-avatar.svg.png";
+  "https://cdn.sevenpreneur.com/default-avatar.svg.png";
 
 type LeaderboardTab = "DEPT" | "ANGKATAN" | "TIM";
 

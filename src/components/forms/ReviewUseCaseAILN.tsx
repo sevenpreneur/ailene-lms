@@ -26,7 +26,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 const DEFAULT_AVATAR =
-  "https://tskubmriuclmbcfmaiur.supabase.co/storage/v1/object/public/sevenpreneur//default-avatar.svg.png";
+  "https://cdn.sevenpreneur.com/default-avatar.svg.png";
 
 type Status =
   | "PENDING_SUBMIT"

@@ -21,9 +21,9 @@ import Link from "next/link";
 
 // White logos are for dark mode; the regular ones sit on the light surface.
 const HUTAMA_KARYA_LOGO_SQUARE_ON_DARK =
-  "https://tskubmriuclmbcfmaiur.supabase.co/storage/v1/object/public/sevenpreneur/logo-hk-white-square.webp";
+  "https://cdn.sevenpreneur.com/logo-hk-white-square.webp";
 const HUTAMA_KARYA_LOGO_SQUARE_ON_LIGHT =
-  "https://tskubmriuclmbcfmaiur.supabase.co/storage/v1/object/public/sevenpreneur/logo-hk-square.webp";
+  "https://cdn.sevenpreneur.com/logo-hk-square.webp";
 
 export const ROLE_LABEL: Record<LmsProjectRole, string> = {
   student: "Student",

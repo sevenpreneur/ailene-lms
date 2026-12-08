@@ -31,7 +31,7 @@ import {
 } from "@/lib/guided-use-case";
 import { formatDecimal } from "@/lib/format";
 import { RefreshSkillPractice } from "@/lib/actions";
-import { uploadPublicFile } from "@/lib/supabase";
+import { uploadPublicFile } from "@/lib/storage-upload";
 import {
   ArrowLeft,
   ArrowRight,
