@@ -6,12 +6,23 @@ import { DEMO_DAY_EVALUATION_NOTE_LIMIT, DEMO_DAY_RATING_MAX, DEMO_DAY_RATING_VA
 import { demoDayFinalists } from "@/lib/demo-day-finalists";
 import { Check, ChevronRight, ListChecks, Save } from "lucide-react";
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 
 type Draft = Omit<DemoDayEvaluationInput, "finalist_id">;
 const emptyDraft: Draft = { impact: 0, working_solution: 0, problem_clarity: 0, replicability: 0, notes: "" };
 const numberFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 3 });
 const loginUrl = "/auth/login?redirectTo=%2Fdemo-day%2Fpenilaian";
+
+function draftFrom(evaluation?: DemoDayEvaluation): Draft {
+  if (!evaluation) return emptyDraft;
+  return {
+    impact: evaluation.impact,
+    working_solution: evaluation.working_solution,
+    problem_clarity: evaluation.problem_clarity,
+    replicability: evaluation.replicability,
+    notes: evaluation.notes,
+  };
+}
 
 export default function DemoDayEvaluationAILN({ sheet }: { sheet: DemoDayEvaluationSheet }) {
   const [evaluations, setEvaluations] = useState(sheet.evaluations);
@@ -23,9 +34,19 @@ export default function DemoDayEvaluationAILN({ sheet }: { sheet: DemoDayEvaluat
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean; expired?: boolean } | null>(null);
   const finalist = demoDayFinalists.find(({ id }) => id === activeId) ?? demoDayFinalists[0];
   const saved = evaluations.find(({ finalist_id }) => finalist_id === activeId);
-  const draft = drafts[activeId] ?? saved ?? emptyDraft;
+  const draft = drafts[activeId] ?? draftFrom(saved);
   const complete = DEMO_DAY_RUBRIC.every(({ key }) => draft[key] > 0);
   const testAccount = sheet.judge.weight === 0;
+  const hasUnsavedDrafts = Object.values(drafts).some(Boolean);
+
+  useEffect(() => {
+    if (!hasUnsavedDrafts) return;
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault();
+    }
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedDrafts]);
 
   function selectFinalist(id: number) {
     setActiveId(id);
@@ -33,7 +54,10 @@ export default function DemoDayEvaluationAILN({ sheet }: { sheet: DemoDayEvaluat
   }
 
   function updateDraft(input: Partial<Draft>) {
-    setDrafts((current) => ({ ...current, [activeId]: { ...draft, ...input } }));
+    setDrafts((current) => {
+      const base = current[activeId] ?? draftFrom(saved);
+      return { ...current, [activeId]: { ...base, ...input } };
+    });
     setFeedback(null);
   }
 
@@ -69,7 +93,11 @@ export default function DemoDayEvaluationAILN({ sheet }: { sheet: DemoDayEvaluat
 
       const updated: DemoDayEvaluation = await response.json();
       setEvaluations((current) => [...current.filter(({ finalist_id }) => finalist_id !== activeId), updated]);
-      setDrafts((current) => ({ ...current, [activeId]: undefined }));
+      setDrafts((current) => {
+        const next = { ...current };
+        delete next[activeId];
+        return next;
+      });
       setFeedback({ text: `Nilai ${finalist.name} tersimpan.` });
     } catch {
       setFeedback({ text: "Nilai belum tersimpan. Coba simpan kembali.", error: true });
@@ -107,9 +135,12 @@ export default function DemoDayEvaluationAILN({ sheet }: { sheet: DemoDayEvaluat
               onChange={(event) => selectFinalist(Number(event.target.value))}
               className="block w-full rounded-lg border border-dashboard-border bg-card-2 px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
             >
-              {demoDayFinalists.map(({ id, name }) => (
-                <option key={id} value={id}>{name}{evaluations.some(({ finalist_id }) => finalist_id === id) ? " (dinilai)" : ""}</option>
-              ))}
+              {demoDayFinalists.map(({ id, name }) => {
+                const isSaved = evaluations.some(({ finalist_id }) => finalist_id === id);
+                const isEdited = Boolean(drafts[id]);
+                const suffix = isEdited ? " (belum disimpan)" : isSaved ? " (dinilai)" : "";
+                return <option key={id} value={id}>{name}{suffix}</option>;
+              })}
             </select>
             <ul className="hidden gap-1.5 lg:grid">
               {demoDayFinalists.map(({ id, name, unit }) => {
@@ -188,7 +219,7 @@ export default function DemoDayEvaluationAILN({ sheet }: { sheet: DemoDayEvaluat
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashboard-border p-5 sm:px-6">
               <div role={feedback?.error ? "alert" : "status"} className={feedback?.error ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
                 {feedback?.text}
-                {feedback?.expired && <> <Link href={loginUrl} className="underline">Masuk kembali</Link></>}
+                {feedback?.expired && <> <Link href={loginUrl} target="_blank" rel="noopener noreferrer" className="underline">Masuk kembali</Link></>}
               </div>
               <ButtonAILN variant="primary" type="submit" disabled={saving || !complete}>
                 <Save size={16} aria-hidden="true" /> {saving ? "Menyimpan…" : saved ? "Simpan perubahan" : "Simpan nilai"}

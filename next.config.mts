@@ -75,7 +75,15 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },
       {
+        source: "/lms/demo-day/penilaian",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      {
         source: "/api/demo-day/evaluations",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      {
+        source: "/lms/api/demo-day/evaluations",
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },
     ];
@@ -85,7 +93,7 @@ const nextConfig: NextConfig = {
       // Login, password recovery, guides, Demo Day event pages and auth callbacks are public.
       {
         source:
-          "/:path((?!demo-day(?:/undian)?/?$|docs(?:/|$)|auth/(?:login|forget-password)(?:/|$)|reset-password(?:/|$)|api/auth/(?:callback/google|login/password|forget-password|reset-password)(?:/|$)|_next/static|_next/image|favicon\\.ico|.*\\..*).*)",
+          "/:path((?!demo-day(?:/undian)?/?$|docs(?:/|$)|auth/(?:login|forget-password)(?:/|$)|reset-password(?:/|$)|api/auth/(?:callback/google|login/password|forget-password|reset-password)(?:/|$)|api/demo-day/evaluations(?:/|$)|_next/static|_next/image|favicon\\.ico|.*\\..*).*)",
         has: [
           {
             type: "header",
