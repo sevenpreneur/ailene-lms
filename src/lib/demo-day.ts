@@ -75,26 +75,34 @@ export const DEMO_DAY_STORY_FLOW = [
 
 export const DEMO_DAY_RUBRIC = [
   {
+    key: "impact",
     weight: 40,
     title: "Dampak",
     desc: "Jam dan biaya yang dihemat, serta logika proyeksinya",
   },
   {
+    key: "working_solution",
     weight: 30,
     title: "Solusi berjalan",
     desc: "Demo nyata dan output layak dipakai",
   },
   {
+    key: "problem_clarity",
     weight: 15,
     title: "Kejelasan masalah",
     desc: "Situasi dan problem spesifik, disertai angka",
   },
   {
+    key: "replicability",
     weight: 15,
     title: "Dapat direplikasi",
     desc: "Bisa dipakai rekan kerja atau divisi lain",
   },
-];
+] as const;
+
+export const DEMO_DAY_RATING_MAX = 10;
+export const DEMO_DAY_RATING_VALUES = Array.from({ length: DEMO_DAY_RATING_MAX }, (_, index) => index + 1);
+export const DEMO_DAY_EVALUATION_NOTE_LIMIT = 2000;
 
 export const DEMO_DAY_RESULT_NOTES = [
   {
@@ -107,7 +115,7 @@ export const DEMO_DAY_RESULT_NOTES = [
   },
   {
     title: "Rubrik yang sama di final",
-    desc: "Skor 1 sampai 5 per kriteria, dikalikan bobotnya.",
+    desc: `Di final, setiap kriteria diberi skor 1 sampai ${DEMO_DAY_RATING_MAX} dan dihitung sesuai bobotnya.`,
   },
 ];
 

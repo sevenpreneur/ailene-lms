@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
+import type { DEMO_DAY_RUBRIC } from "@/lib/demo-day";
 import { callApi } from "./api";
 
 // Contract: ../ailene-lms-apis/docs/api/demo-day.md
@@ -29,8 +30,38 @@ export type DemoDayInput = {
   green_data_only: boolean;
 };
 
+export type DemoDayEvaluationInput = Record<(typeof DEMO_DAY_RUBRIC)[number]["key"], number> & {
+  finalist_id: number;
+  notes: string;
+};
+
+export type DemoDayEvaluation = DemoDayEvaluationInput & {
+  score: number;
+  contribution: number;
+  updated_at: string;
+};
+
+export type DemoDayEvaluationSheet = {
+  judge: { name: string; weight: number };
+  evaluations: DemoDayEvaluation[];
+};
+
 async function sessionToken(): Promise<string | null> {
   return (await cookies()).get(SESSION_COOKIE_NAME)?.value ?? null;
+}
+
+async function evaluationCall<T>(path: string, body?: DemoDayEvaluationInput) {
+  const token = await sessionToken();
+  if (!token) return { success: false, code: 401, status: "UNAUTHORIZED", message: "Not authenticated", data: undefined };
+  return callApi<T>(path, { token, body, backend: "lms" });
+}
+
+export function getDemoDayEvaluationSheet() {
+  return evaluationCall<DemoDayEvaluationSheet>("/api/v2/demo-day/evaluations");
+}
+
+export function saveDemoDayEvaluation(input: DemoDayEvaluationInput) {
+  return evaluationCall<DemoDayEvaluation>("/api/v2/demo-day/evaluations/save", input);
 }
 
 export async function getDemoDayState(

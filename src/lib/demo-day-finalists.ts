@@ -1,12 +1,12 @@
-export type DemoDayFinalist = { name: string; unit: string };
+export type DemoDayFinalist = { id: number; name: string; unit: string };
 
 export const demoDayFinalists: readonly DemoDayFinalist[] = [
-  { name: "Maulana Fetrisena Atmaja", unit: "HC Learning Center" },
-  { name: "Mahandena Tifanda Luhzan", unit: "HC Service" },
-  { name: "Aufa Salimah", unit: "HC Learning Center" },
-  { name: "Aldi Setyawan Wijaya", unit: "HC Strategic" },
-  { name: "Nur Wahyuni", unit: "HC Strategic" },
-  { name: "Dini Hardianti", unit: "HC Service" },
-  { name: "Muhammad Zean Raka Buana", unit: "HC Strategic" },
-  { name: "Ria Kristina", unit: "HC Learning Center" },
+  { id: 1, name: "Maulana Fetrisena Atmaja", unit: "HC Learning Center" },
+  { id: 2, name: "Mahandena Tifanda Luhzan", unit: "HC Service" },
+  { id: 3, name: "Aufa Salimah", unit: "HC Learning Center" },
+  { id: 4, name: "Aldi Setyawan Wijaya", unit: "HC Strategic" },
+  { id: 5, name: "Nur Wahyuni", unit: "HC Strategic" },
+  { id: 6, name: "Dini Hardianti", unit: "HC Service" },
+  { id: 7, name: "Muhammad Zean Raka Buana", unit: "HC Strategic" },
+  { id: 8, name: "Ria Kristina", unit: "HC Learning Center" },
 ];
