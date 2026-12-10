@@ -13,6 +13,8 @@ export type VariantType =
   | "ghostAccent"
   | "outline"
   | "outlineActive"
+  | "stage"
+  | "stageOutline"
   | "chip"
   | "chipActive"
   | "menu"
@@ -119,6 +121,10 @@ const ButtonAILN = forwardRef<HTMLButtonElement, ButtonAILNProps>(
         "border border-dashboard-border bg-card-1 text-foreground hover:border-claude/40 hover:bg-card-2 disabled:opacity-50",
       outlineActive:
         "border border-claude bg-hijau-t text-claude dark:bg-claude/15 dark:text-lime-bright disabled:opacity-50",
+      stage:
+        "bg-sky-100 text-slate-950 enabled:hover:bg-white focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-60",
+      stageOutline:
+        "border border-sky-100/35 bg-slate-950/45 text-sky-50 hover:border-sky-100/70 hover:bg-sky-100/15 focus-visible:ring-white disabled:opacity-40",
       chip: "border border-dashboard-border bg-card-1 text-foreground hover:border-claude/50 hover:bg-hijau-t dark:hover:bg-claude/15 disabled:opacity-50",
       chipActive:
         "border border-forest-deep bg-forest-deep text-white dark:border-lime-bright dark:bg-lime-bright dark:text-forest-deep disabled:opacity-50",

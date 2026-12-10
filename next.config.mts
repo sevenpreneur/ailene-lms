@@ -74,10 +74,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // Login, password recovery, public guides and auth callbacks are public.
+      // Login, password recovery, guides, Demo Day event pages and auth callbacks are public.
       {
         source:
-          "/:path((?!docs(?:/|$)|auth/(?:login|forget-password)(?:/|$)|reset-password(?:/|$)|api/auth/(?:callback/google|login/password|forget-password|reset-password)(?:/|$)|_next/static|_next/image|favicon\\.ico|.*\\..*).*)",
+          "/:path((?!demo-day(?:/undian)?/?$|docs(?:/|$)|auth/(?:login|forget-password)(?:/|$)|reset-password(?:/|$)|api/auth/(?:callback/google|login/password|forget-password|reset-password)(?:/|$)|_next/static|_next/image|favicon\\.ico|.*\\..*).*)",
         has: [
           {
             type: "header",
